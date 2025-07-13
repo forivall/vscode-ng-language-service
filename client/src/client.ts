@@ -559,6 +559,11 @@ function registerNotificationHandlers(client: lsp.LanguageClient): vscode.Dispos
         () =>
           new Promise<void>((resolve) => {
             client.onNotification(ProjectLoadingFinish, resolve);
+            client.onDidChangeState((event) => {
+              if (event.newState === lsp.State.Stopped) {
+                resolve();
+              }
+            });
           }),
       );
     }),
