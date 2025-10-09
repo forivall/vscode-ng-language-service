@@ -152,6 +152,11 @@
           "default": false,
           "markdownDescription": "Enabling this option will force the language service to use [strictTemplates](https://angular.dev/reference/configs/angular-compiler-options#stricttemplates) and ignore the user settings in the `tsconfig.json`."
         },
+        "angular.ignoreProjectsWithoutAngularCompilerOptions": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Skip all projects without [angularCompilerOptions](https://angular.dev/reference/configs/angular-compiler-options)"
+        },
         "angular.suppressAngularDiagnosticCodes": {
           "type": "string",
           "default": "",

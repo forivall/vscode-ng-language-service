@@ -432,6 +432,13 @@ export class AngularLanguageClient implements vscode.Disposable {
       args.push('--forceStrictTemplates');
     }
 
+    const ignoreProjectsWithoutAngularCompilerOptions = config.get<boolean>(
+      'angular.ignoreProjectsWithoutAngularCompilerOptions',
+    );
+    if (ignoreProjectsWithoutAngularCompilerOptions) {
+      args.push('--ignoreProjectsWithoutAngularCompilerOptions');
+    }
+
     const suppressAngularDiagnosticCodes = config.get<string>(
       'angular.suppressAngularDiagnosticCodes',
     );

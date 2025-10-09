@@ -61,6 +61,7 @@ export interface SessionOptions {
   ngPlugin: string;
   resolvedNgLsPath: string;
   logToConsole: boolean;
+  ignoreProjectsWithoutAngularCompilerOptions: boolean;
   includeAutomaticOptionalChainCompletions: boolean;
   includeCompletionsWithSnippetText: boolean;
   includeCompletionsForModuleExports: boolean;
@@ -100,6 +101,7 @@ export class Session {
   private readonly logger: ts.server.Logger;
   private readonly logToConsole: boolean;
   private readonly openFiles = new MruTracker();
+  private readonly ignoreProjectsWithoutAngularCompilerOptions: boolean;
   private readonly includeAutomaticOptionalChainCompletions: boolean;
   private readonly includeCompletionsWithSnippetText: boolean;
   private readonly includeCompletionsForModuleExports: boolean;
@@ -120,6 +122,8 @@ export class Session {
       options.includeAutomaticOptionalChainCompletions;
     this.includeCompletionsWithSnippetText = options.includeCompletionsWithSnippetText;
     this.includeCompletionsForModuleExports = options.includeCompletionsForModuleExports;
+    this.ignoreProjectsWithoutAngularCompilerOptions =
+      options.ignoreProjectsWithoutAngularCompilerOptions;
     this.logger = options.logger;
     this.logToConsole = options.logToConsole;
     defaultPreferences = {
@@ -661,7 +665,9 @@ export class Session {
       case ts.server.ProjectLoadingStartEvent:
         this.isProjectLoading = true;
         this.connection.sendNotification(ProjectLoadingStart);
-        this.logger.info(`Loading new project: ${event.data.reason}`);
+        this.info(
+          `Loading new project ${event.data.project.getProjectName()}: ${event.data.reason}`,
+        );
         break;
       case ts.server.ProjectLoadingFinishEvent: {
         if (this.isProjectLoading) {
@@ -669,6 +675,24 @@ export class Session {
           this.connection.sendNotification(ProjectLoadingFinish);
         }
         const {project} = event.data;
+        if (this.ignoreProjectsWithoutAngularCompilerOptions) {
+          let config: {angularCompilerOptions?: object} = {};
+          let configFilePath: string = 'tsconfig.json';
+          if (project instanceof ts.server.ConfiguredProject) {
+            configFilePath = project.getConfigFilePath();
+            const configFileText = project.readFile(configFilePath);
+            config =
+              (configFileText ? ts.parseConfigFileTextToJson(configFilePath, configFileText) : {})
+                .config ?? {};
+          }
+          if (!config.angularCompilerOptions) {
+            this.disableLanguageServiceForProject(
+              project,
+              `project is not an Angular project ('${configFilePath}' does not have angularCompilerOptions)`,
+            );
+            break;
+          }
+        }
         const angularCore = this.findAngularCore(project);
         if (angularCore) {
           this.enableLanguageServiceForProject(project);

@@ -62,6 +62,7 @@ interface CommandLineOptions {
   ngProbeLocations: string[];
   tsProbeLocations: string[];
   tsdk: string | null;
+  ignoreProjectsWithoutAngularCompilerOptions: boolean;
   includeAutomaticOptionalChainCompletions: boolean;
   includeCompletionsWithSnippetText: boolean;
   includeCompletionsForModuleExports: boolean;
@@ -81,6 +82,10 @@ export function parseCommandLine(argv: string[]): CommandLineOptions {
     ngProbeLocations: parseStringArray(argv, '--ngProbeLocations'),
     tsProbeLocations: parseStringArray(argv, '--tsProbeLocations'),
     tsdk: findArgument(argv, '--tsdk') ?? null,
+    ignoreProjectsWithoutAngularCompilerOptions: hasArgument(
+      argv,
+      '--ignoreProjectsWithoutAngularCompilerOptions',
+    ),
     includeAutomaticOptionalChainCompletions: hasArgument(
       argv,
       '--includeAutomaticOptionalChainCompletions',

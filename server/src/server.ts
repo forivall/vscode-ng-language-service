@@ -45,6 +45,8 @@ function main() {
     ngPlugin: '@angular/language-service',
     resolvedNgLsPath: ng.resolvedPath,
     logToConsole: options.logToConsole,
+    ignoreProjectsWithoutAngularCompilerOptions:
+      options.ignoreProjectsWithoutAngularCompilerOptions,
     includeAutomaticOptionalChainCompletions: options.includeAutomaticOptionalChainCompletions,
     includeCompletionsWithSnippetText: options.includeCompletionsWithSnippetText,
     includeCompletionsForModuleExports: options.includeCompletionsForModuleExports,
